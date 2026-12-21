@@ -1,6 +1,8 @@
 # SD8 Portfolio — Floating Digital Worlds
 
-A static, responsive eight-world portfolio based on the selected illustrated design. It has three published projects and five reserved worlds. The illustration is a locally stored image; labels, navigation, technology information, dialogs and external links are real HTML elements, not part of the image.
+The SD8 core sends light along the bridges to published projects. Click the center logo to send an extra pulse, hover or focus on a project to brighten its route, or select an island to see its details. On a phone, tap a numbered pin or choose a project from the list.
+
+Choose **Pause motion** to freeze the effects. The animation respects the device's reduced motion preference at startup and stops rendering while the map is off screen.
 
 ## Upload to GitHub Pages (no build required)
 
@@ -31,7 +33,11 @@ The remaining five themes are illustrative reserved slots, not claims of complet
 
 ## Update projects and GitHub link
 
-Edit `projects.js`. Each world has a unique number (1–8), theme, name, description, technology list, external URL and artwork label coordinates. To publish a reserved world, enter its real project data and URL. The counts, cards, skills, details and technology strip update automatically. Set `githubUrl` to your actual GitHub profile if needed.
+Edit `projects.js` to update your portfolio. Keep each island's ID, x and y coordinates in place because the animation follows the eight paths in the artwork.
+
+- To activate a reserved island, fill in its name, subtitle, description, technologies and liveUrl. Use a complete HTTPS or HTTP URL.
+- To temporarily disable a project without removing its URL, add `live: false,` inside that project's object. Remove that property to enable it again.
+- Save the file and refresh the page. For GitHub Pages, commit and push the change first. The animation, counts, links, project cards and skills all use the same project list. No network health polling is performed.
 
 ## Files
 
@@ -39,8 +45,10 @@ Edit `projects.js`. Each world has a unique number (1–8), theme, name, descrip
 - `style.css` — responsive design, neon panels, mobile layout
 - `projects.js` — editable data
 - `app.js` — project rendering, interactive details, navigation
-- `assets/worlds.png` — generated, text-free portfolio artwork based on your chosen reference
-- `assets/design-reference.png` — original selected concept image (not shown on the live website)
+- `energy.js` — animated light paths, canvas scaling and motion controls
+- `assets/sd8-logo.webp` — supplied SD8 logo used in the header, central core and favicon
+- `assets/worlds.png` — background illustration
+- The original concept image, if present in your repository, is optional. The website uses only the two runtime images listed above.
 - `.nojekyll` — disables Jekyll processing on GitHub Pages
 
-The logo in the header is styled text; the central emblem belongs to the illustration. The visual artwork is static, while interface controls are interactive. The project websites' availability depends on their respective hosts.
+The central logo overlays the original illustration. The artwork remains unchanged.

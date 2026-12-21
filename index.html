@@ -4,69 +4,78 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05091c">
-  <meta name="description" content="SD8 project portfolio — explore three live applications in a floating digital universe.">
+  <meta name="description" content="Explore SD8’s web applications and conversational AI projects in an interactive floating universe.">
   <title>SD8 Portfolio | Floating Digital Worlds</title>
+  <link rel="icon" type="image/webp" href="assets/sd8-logo.webp">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="skip" href="#projects">Skip to projects</a>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="SD8 portfolio home">
-      <span class="brand-symbol" aria-hidden="true">SD<span>8</span></span>
+      <img class="brand-symbol" src="assets/sd8-logo.webp" width="72" height="72" alt="">
       <span class="brand-copy"><strong>SD8 PORTFOLIO</strong><small>THE FLOATING DIGITAL WORLDS</small></span>
     </a>
     <nav aria-label="Main navigation">
-      <a class="nav-link active" href="#home"><span aria-hidden="true">⌂</span> Home</a>
-      <a class="nav-link" href="#projects"><span aria-hidden="true">▱</span> Projects</a>
-      <a class="nav-link" href="#skills"><span aria-hidden="true">〈/〉</span> Skills</a>
-      <a class="nav-link" href="#experience"><span aria-hidden="true">◎</span> Experience</a>
-      <a class="nav-link" href="#about"><span aria-hidden="true">◉</span> About</a>
+      <a class="nav-link active" href="#home">Home</a>
+      <a class="nav-link" href="#projects">Projects</a>
+      <a class="nav-link" href="#skills">Skills</a>
+      <a class="nav-link" href="#experience">Experience</a>
+      <a class="nav-link" href="#about">About</a>
     </nav>
     <a class="github-link" id="github-link" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </header>
   <main id="home">
     <section class="universe" aria-label="Interactive illustrated project universe">
       <div class="scene" id="scene">
-        <img class="world-art" src="assets/worlds.png" alt="Eight illustrated techno-fantasy islands orbit a metallic SD8 energy core in a neon galaxy.">
-        <div class="scene-light" aria-hidden="true"></div>
         <aside class="intro">
-          <div class="system"><span></span> SYSTEM // <b>ONLINE</b></div>
           <h1>MY <br>PROJECT <br><em>UNIVERSE</em></h1>
           <div class="accent-line"></div>
-          <p>A showcase of my projects, built with modern technologies.</p>
+          <p>Follow the light from the core to a live project. Select an island to explore it.</p>
           <div class="stats">
-            <div><span class="stats-icon" aria-hidden="true">▱</span><strong id="live-count">03</strong><span>Active Projects</span></div>
-            <div><span class="stats-icon purple" aria-hidden="true">♢</span><strong id="reserved-count">05</strong><span>Reserved Worlds</span></div>
-            <div><span class="stats-icon" aria-hidden="true">▱</span><strong>08</strong><span>Total Worlds</span></div>
+            <div><strong id="live-count"></strong><span>Live projects</span></div>
+            <div><strong id="reserved-count"></strong><span>Reserved worlds</span></div>
+            <div><strong id="total-count"></strong><span>Total worlds</span></div>
           </div>
-          <a class="explore" href="#projects">Explore Projects <span aria-hidden="true">→</span></a>
+          <a class="explore" href="#projects">Explore projects <span aria-hidden="true">→</span></a>
         </aside>
-        <div id="worlds" class="worlds" aria-label="Select one of the eight project worlds"></div>
+        <div class="artboard">
+          <div class="map">
+            <img class="world-art" src="assets/worlds.png" width="1672" height="941" fetchpriority="high" alt="Eight floating islands surround the SD8 core. Light flows to the live projects.">
+            <canvas class="flow" id="flow" width="1672" height="941" aria-hidden="true"></canvas>
+            <button class="core" id="core" type="button" disabled aria-label="Send a pulse to all live projects" title="Send a pulse to all live projects">
+              <img src="assets/sd8-logo.webp" width="601" height="601" alt="SD8">
+            </button>
+            <div class="map-pins" id="map-pins"></div>
+          </div>
+          <div id="worlds" class="worlds" aria-label="Project worlds"></div>
+        </div>
+        <button id="motion-toggle" class="motion-toggle" type="button" hidden>Ⅱ Pause motion</button>
       </div>
-      <section class="tech-strip" aria-label="Verified project technologies">
-        <strong><span aria-hidden="true">〈/〉</span> TECHNOLOGIES <em>I USE</em></strong>
+      <section class="tech-strip" aria-label="Project technologies">
+        <strong>TECHNOLOGIES <em>I USE</em></strong>
         <div id="tech-list" class="tech-list"></div>
       </section>
     </section>
     <section id="projects" class="content-section">
-      <div class="section-heading"><span>PROJECT WORLDS</span><h2>Explore my projects</h2></div>
+      <div class="section-heading"><h2>Explore my projects</h2></div>
       <div class="project-grid" id="project-grid"></div>
     </section>
     <section id="skills" class="content-section">
-      <div class="section-heading"><span>TECHNOLOGIES</span><h2>Skills used in my projects</h2></div>
+      <div class="section-heading"><h2>Skills used in my projects</h2></div>
       <div id="skills-grid" class="skills-grid"></div>
     </section>
     <section id="experience" class="content-section">
-      <div class="section-heading"><span>PROJECT EXPERIENCE</span><h2>What I've built</h2></div>
+      <div class="section-heading"><h2>What I've built</h2></div>
       <div id="experience-grid" class="experience-grid"></div>
     </section>
     <section id="about" class="content-section about">
-      <div class="section-heading"><span>SD8</span><h2>About this portfolio</h2></div>
-      <p>This portfolio brings together my web applications and conversational AI project in eight illustrated worlds. Three worlds contain live projects; the remaining five are reserved for future work.</p>
+      <div class="section-heading"><h2>About this portfolio</h2></div>
+      <p id="about-copy"></p>
       <a href="#home" class="outline-link">Back to the universe ↑</a>
     </section>
   </main>
-  <footer><span>SD8 Portfolio</span><span>Three live projects · Eight worlds</span></footer>
+  <footer><span>SD8 Portfolio</span><span id="totals"></span></footer>
   <dialog id="project-dialog" aria-labelledby="dialog-title">
     <div class="dialog-top"><span id="dialog-status" class="status"></span><button class="close-dialog" type="button" aria-label="Close project details">×</button></div>
     <h2 id="dialog-title"></h2>
@@ -75,6 +84,7 @@
     <a id="dialog-live" class="primary-link" target="_blank" rel="noopener noreferrer">Open live website ↗</a>
   </dialog>
   <script src="projects.js"></script>
+  <script src="energy.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

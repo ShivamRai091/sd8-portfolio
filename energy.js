@@ -1,0 +1,231 @@
+'use strict';
+
+// Paths follow the painted cables in the original 1672 × 941 artwork.
+// Each starts behind the center badge and ends at an island's docking point.
+function mountEnergy({ canvas, projects, core, toggle }) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !projects.length) {
+    toggle.hidden = true;
+    core.disabled = true;
+    return;
+  }
+  const routes = {
+    1: [[910,510], [854,503,815,480,798,456], [765,395,700,444,649,355]],
+    2: [[915,510], [915,450,916,406,916,337]],
+    3: [[919,510], [972,500,1018,487,1041,456], [1089,390,1149,443,1194,355]],
+    4: [[919,512], [1004,527,1071,568,1155,505], [1219,471,1254,573,1360,527]],
+    5: [[919,513], [1008,520,1026,555,1074,590], [1112,623,1123,623,1184,624]],
+    6: [[916,515], [916,595,921,641,943,670], [955,684,961,695,947,705]],
+    7: [[913,516], [871,556,801,556,766,593], [729,641,694,622,659,622]],
+    8: [[913,512], [815,500,783,552,730,517], [655,465,620,562,538,521]]
+  };
+  const palette = ['#40eeff','#ad72ff','#ff67ca','#41c5ff','#f983f9','#f882e8','#60e7ff','#a397ff'];
+  const live = new Set(projects.map(w => w.id));
+  const width = 1672, height = 941;
+  const tau = Math.PI * 2;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = motion.matches, visible = true, frame = 0, last = null, clock = 0;
+  let highlight = 0, burst = -10, burstWorld = 0;
+
+  // Sample by distance so the light travels smoothly around tight curves.
+  function sample([start, ...segments]) {
+    const points = [start];
+    let [x,y] = start;
+    for (const [a,b,c,d,e,f] of segments) {
+      let previous = points[points.length - 1];
+      for (let step = 1; step <= 100; step++) {
+        const t = step / 100, u = 1 - t;
+        const px = u**3*x + 3*u*u*t*a + 3*u*t*t*c + t**3*e;
+        const py = u**3*y + 3*u*u*t*b + 3*u*t*t*d + t**3*f;
+        const n = Math.max(1, Math.round(Math.hypot(px-previous[0],py-previous[1])));
+        for (let i=1; i<=n; i++) {
+          points.push([previous[0]+(px-previous[0])*i/n, previous[1]+(py-previous[1])*i/n]);
+        }
+        previous = [px,py];
+      }
+      x=e; y=f;
+    }
+    return points;
+  }
+  const cables = Object.entries(routes).map(([key,route]) => {
+    const id = Number(key);
+    return { id, points:sample(route), color:palette[id-1], powered:live.has(id) };
+  });
+  const energized = cables.filter(c => c.powered);
+  const cache = document.createElement('canvas');
+  const backdrop = cache.getContext('2d');
+
+  function stroke(context, points, from, to, size, color, alpha) {
+    const first = Math.max(0,Math.round(from));
+    const end = Math.min(points.length-1,Math.round(to));
+    if (first >= end) return;
+    context.beginPath();
+    context.moveTo(...points[first]);
+    for (let i=first+2; i<end; i+=2) context.lineTo(...points[i]);
+    context.lineTo(...points[end]);
+    context.strokeStyle = color;
+    context.lineWidth = size;
+    context.globalAlpha = alpha;
+    context.lineCap = 'round';
+    context.stroke();
+  }
+  function glow(x,y,radius,color,alpha) {
+    const gradient = ctx.createRadialGradient(x,y,0,x,y,radius);
+    gradient.addColorStop(0,'#ffffff');
+    gradient.addColorStop(0.24,color);
+    gradient.addColorStop(1,color+'00');
+    ctx.fillStyle = gradient;
+    ctx.globalAlpha = alpha;
+    ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+  }
+  function circle(x,y,r,color,alpha) {
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,tau);
+    ctx.fillStyle=color;
+    ctx.globalAlpha=alpha;
+    ctx.fill();
+  }
+  function drawBase() {
+    backdrop.clearRect(0,0,width,height);
+    for (const {id, points, powered, color} of cables) {
+      const n = points.length;
+      if (!powered) {
+        // Quiet the pre-painted inactive bridges without touching the logo or platforms.
+        const visibleLength = {1:182, 2:98, 3:192, 4:264, 5:124, 6:88, 7:119, 8:211}[id];
+        const cut = Math.max(0, n-visibleLength);
+        const shade = backdrop.createLinearGradient(...points[cut],...points[n-1]);
+        shade.addColorStop(0,'#070b2b00');
+        shade.addColorStop(0.12,'#070b2b');
+        shade.addColorStop(0.88,'#070b2b');
+        shade.addColorStop(1,'#070b2b00');
+        for (const size of [55,44,36,26,16]) {
+          stroke(backdrop,points,cut,n,size,shade,0.25);
+        }
+      } else {
+        stroke(backdrop,points,0,n,21,'#071449',0.46);
+        stroke(backdrop,points,0,n,9,color,0.62);
+        stroke(backdrop,points,0,n,2.2,'#dcffff',0.92);
+      }
+    }
+  }
+
+  function pulse(cable, progress, strength) {
+    const {points,color} = cable;
+    const n = points.length-1;
+    const head = progress * n;
+    const length = Math.min(104, n*0.47);
+    const fade = Math.max(0, Math.min(1,(1.22-progress)/0.22));
+    if (!fade || head<0) return;
+    for (let j=0; j<10; j++) {
+      const k = 1-j/10;
+      const start = head-length*(j+1)/10;
+      const end = head-length*j/10;
+      stroke(ctx, points,start,end,15*k*strength,color,0.4*k*fade);
+      stroke(ctx, points,start,end,6*k*strength,'#ffffff',0.92*k*fade);
+    }
+    const [x,y] = points[Math.min(n,Math.round(head))];
+    glow(x,y,27*strength,color,fade);
+    circle(x,y,5.1*strength,'#ffffff',fade);
+    for (let j=0; j<6; j++) {
+      const offset = Math.floor(head-6-j*7);
+      if (offset < 0 || offset>n) continue;
+      const p=points[offset], phase=j*2.39+cable.id+clock*4;
+      circle(p[0]+Math.cos(phase)*(5+j),p[1]+Math.sin(phase)*(6+j),
+        (2.1-j*0.2)*strength,'#f4ffff',fade*0.91);
+    }
+    if (progress > 0.94) {
+      const arrival = Math.min(1,(progress-0.94)/0.28);
+      const [px,py] = points[n];
+      ctx.beginPath();
+      ctx.ellipse(px,py,8+arrival*37,4+arrival*16,0,0,tau);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.5;
+      ctx.globalAlpha = 1-arrival;
+      ctx.stroke();
+    }
+  }
+
+  function paint() {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha=1;
+    ctx.clearRect(0,0,width,height);
+    ctx.drawImage(cache,0,0,width,height);
+    ctx.globalCompositeOperation='lighter';
+    const breathe = paused ? 0 : Math.sin(clock*2.65);
+    for (const c of energized) {
+      const emphasis = highlight===c.id;
+      if (emphasis) stroke(ctx,c.points,0,c.points.length,13,c.color,0.58);
+      if (paused) continue;
+      const phase=(clock*0.68+c.id/3)%1;
+      pulse(c,0.28+phase*0.95,emphasis?1.48:1);
+      if (clock-burst<1.1 && (!burstWorld || burstWorld===c.id)) {
+        pulse(c,0.26+(clock-burst)*1.05,1.58);
+      }
+    }
+    // A pair of moving highlights on the original elliptical reactor rim.
+    for (let i=0;i<2;i++) {
+      const angle = (paused ? 0.35 : clock*0.77) + Math.PI*i;
+      const color = i ? '#ff5ab9' : '#42eaff';
+      ctx.beginPath();
+      ctx.ellipse(916,524,159,74,0,angle-0.74,angle);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.7;
+      ctx.stroke();
+      glow(916+Math.cos(angle)*159,524+Math.sin(angle)*74,18+3*breathe,color,0.90);
+    }
+  }
+
+  function animate(now) {
+    frame=0;
+    if (last!==null) clock+=Math.min(0.08,(now-last)/1000);
+    last=now;
+    paint();
+    frame=requestAnimationFrame(animate);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    frame=0;
+    last=null;
+    toggle.textContent=paused?'▶ Play motion':'Ⅱ Pause motion';
+    toggle.setAttribute('aria-label',paused?'Play motion':'Pause motion');
+    core.disabled=paused;
+    document.documentElement.classList.toggle('motion-off',paused);
+    if (!visible || document.hidden) return;
+    paint();
+    if (!paused) frame=requestAnimationFrame(animate);
+  }
+  function resize() {
+    const ratio=Math.min(2,window.devicePixelRatio||1);
+    const scale=Math.min(1.5,Math.max(0.38,canvas.clientWidth*ratio/width));
+    canvas.width=cache.width=Math.round(width*scale);
+    canvas.height=cache.height=Math.round(height*scale);
+    for (const context of [ctx,backdrop]) context.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+    drawBase();
+    sync();
+  }
+  function send(id=0) {
+    if (paused) return;
+    burstWorld=id;
+    burst=clock;
+  }
+  toggle.hidden=false;
+  toggle.addEventListener('click',()=>{ paused=!paused; sync(); });
+  core.addEventListener('click',()=>send());
+  motion.addEventListener('change',e=>{paused=e.matches;sync();});
+  document.addEventListener('visibilitychange',sync);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(canvas);
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
+  else window.addEventListener('resize',resize);
+  resize();
+  return {
+    highlight(id) {
+      if (highlight===id) return;
+      highlight=id;
+      if (id) send(id);
+      if (paused) paint();
+    }
+  };
+}
