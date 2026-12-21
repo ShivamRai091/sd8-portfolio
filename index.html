@@ -7,7 +7,7 @@
   <meta name="description" content="Explore SD8’s web applications and conversational AI projects in an interactive floating universe.">
   <title>SD8 Portfolio | Floating Digital Worlds</title>
   <link rel="icon" type="image/webp" href="assets/sd8-logo.webp">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=slow3">
 </head>
 <body>
   <a class="skip" href="#projects">Skip to projects</a>
@@ -43,8 +43,8 @@
           <div class="map">
             <img class="world-art" src="assets/worlds.png" width="1672" height="941" fetchpriority="high" alt="Eight floating islands surround the SD8 core. Light flows to the live projects.">
             <canvas class="flow" id="flow" width="1672" height="941" aria-hidden="true"></canvas>
+            <img class="reactor-emblem" src="assets/reactor-logo.png" width="1717" height="916" alt="" aria-hidden="true">
             <button class="core" id="core" type="button" disabled aria-label="Send a pulse to all live projects" title="Send a pulse to all live projects">
-              <img src="assets/sd8-logo.webp" width="601" height="601" alt="SD8">
             </button>
             <div class="map-pins" id="map-pins"></div>
           </div>
@@ -59,10 +59,16 @@
     </section>
     <section id="projects" class="content-section">
       <div class="section-heading"><h2>Explore my projects</h2></div>
+      <div class="project-tools">
+        <label class="search-field"><span>Find a project</span><input id="project-search" type="search" placeholder="Search name or technology" autocomplete="off"></label>
+        <button id="clear-filter" class="outline-link" type="button" hidden>Clear filter ×</button>
+        <p id="filter-result" aria-live="polite"></p>
+      </div>
       <div class="project-grid" id="project-grid"></div>
+      <p id="empty-projects" class="empty-projects" hidden>No matching projects. Try another name or technology.</p>
     </section>
     <section id="skills" class="content-section">
-      <div class="section-heading"><h2>Skills used in my projects</h2></div>
+      <div class="section-heading"><h2>Skills used in my projects</h2><p class="section-hint">Select a technology to see the projects that use it.</p></div>
       <div id="skills-grid" class="skills-grid"></div>
     </section>
     <section id="experience" class="content-section">
@@ -84,7 +90,7 @@
     <a id="dialog-live" class="primary-link" target="_blank" rel="noopener noreferrer">Open live website ↗</a>
   </dialog>
   <script src="projects.js"></script>
-  <script src="energy.js"></script>
-  <script src="app.js"></script>
+  <script src="energy.js?v=slow3"></script>
+  <script src="app.js?v=slow3"></script>
 </body>
 </html>

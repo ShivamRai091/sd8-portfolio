@@ -1,6 +1,8 @@
 # SD8 Portfolio — Floating Digital Worlds
 
-The SD8 core sends light along the bridges to published projects. Click the center logo to send an extra pulse, hover or focus on a project to brighten its route, or select an island to see its details. On a phone, tap a numbered pin or choose a project from the list.
+Slow, continuous streams of light drift along the three published project routes. The energy takes several seconds to travel from the center toward each island. Stars, distant water reflections and lights in published islands move gently. The supplied logo design is integrated into the blue reactor deck using a generated image patch with softly blended edges. The original outer rim and eight islands remain in place. Click the transparent core control to send another slow wave, or select an island for its details. The header retains the original uploaded logo.
+
+Use the Projects search box to find a project by name, description or technology. Select a skill to filter projects by that technology. Select Clear filter to see every published project again. Experience cards open the same project details. The navigation highlight follows the visible page section. On a phone, tap a numbered pin or choose a project from the list.
 
 Choose **Pause motion** to freeze the effects. The animation respects the device's reduced motion preference at startup and stops rendering while the map is off screen.
 
@@ -46,9 +48,10 @@ Edit `projects.js` to update your portfolio. Keep each island's ID, x and y coor
 - `projects.js` — editable data
 - `app.js` — project rendering, interactive details, navigation
 - `energy.js` — animated light paths, canvas scaling and motion controls
-- `assets/sd8-logo.webp` — supplied SD8 logo used in the header, central core and favicon
+- `assets/sd8-logo.webp` — supplied SD8 logo used in the header and favicon
+- `assets/reactor-logo.png` — integrated reactor artwork with the supplied logo design
 - `assets/worlds.png` — background illustration
-- The original concept image, if present in your repository, is optional. The website uses only the two runtime images listed above.
+- The original concept image, if present in your repository, is optional. The website uses only the three runtime images listed above.
 - `.nojekyll` — disables Jekyll processing on GitHub Pages
 
-The central logo overlays the original illustration. The artwork remains unchanged.
+The center artwork uses the supplied logo as a visual reference. The header uses the uploaded logo file.

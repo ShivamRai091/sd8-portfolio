@@ -25,7 +25,29 @@ function mountEnergy({ canvas, projects, core, toggle }) {
   const tau = Math.PI * 2;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let paused = motion.matches, visible = true, frame = 0, last = null, clock = 0;
-  let highlight = 0, burst = -10, burstWorld = 0;
+  let highlight = 0, burst = -30, burstWorld = 0;
+  let lastPaint = -Infinity;
+  // One visible journey takes roughly 6–9 seconds. Overlapping bands keep the
+  // stream continuous, and the leading and trailing edges dissolve smoothly.
+  const travelSeconds = 16;
+  const smooth = (a,b,t) => { const x=Math.max(0,Math.min(1,(t-a)/(b-a))); return x*x*(3-2*x); };
+  const ambientStars = [
+    [290,63,0.3,1.1],[362,78,2.3,1.7],[490,42,1.0,1.1],[571,92,3.1,1.2],
+    [666,52,0.7,1.5],[733,103,2.9,1.1],[1077,43,0.6,1.4],[1154,95,3.3,1.3],
+    [1421,59,2,1.6],[1470,124,4,1.15],[1583,323,0.5,1.5],[1601,367,3.8,1.05],
+    [227,324,4,1.1],[318,372,2,1.0],[687,520,1.6,0.9],[1465,768,3.1,1.4],
+    [1098,840,3.2,0.9],[365,856,1.5,1.0],[436,822,3.3,1.0],[104,791,2.3,1.0]
+  ];
+  const projectLights = {
+    1:[[488,222,13],[616,195,17],[542,276,8]],
+    2:[[915,165,19],[914,226,20],[812,231,11]],
+    3:[[1290,234,9],[1324,243,10],[1365,232,10]],
+    4:[[1485,428,22]],
+    5:[[1281,613,23]],
+    6:[[837,675,12],[980,721,12]],
+    7:[[605,589,23]],
+    8:[[417,428,22]]
+  };
 
   // Sample by distance so the light travels smoothly around tight curves.
   function sample([start, ...segments]) {
@@ -112,36 +134,51 @@ function mountEnergy({ canvas, projects, core, toggle }) {
   function pulse(cable, progress, strength) {
     const {points,color} = cable;
     const n = points.length-1;
-    const head = progress * n;
-    const length = Math.min(104, n*0.47);
-    const fade = Math.max(0, Math.min(1,(1.22-progress)/0.22));
-    if (!fade || head<0) return;
-    for (let j=0; j<10; j++) {
-      const k = 1-j/10;
-      const start = head-length*(j+1)/10;
-      const end = head-length*j/10;
-      stroke(ctx, points,start,end,15*k*strength,color,0.4*k*fade);
-      stroke(ctx, points,start,end,6*k*strength,'#ffffff',0.92*k*fade);
+    const head = progress*n;
+    const length = Math.min(164, n*0.60);
+    const fade = smooth(0.12,0.42,progress)*(1-smooth(0.95,1.53,progress));
+    if (fade <= 0.001) return;
+    // A floating ribbon of light, without a bright point racing along the cable.
+    for (let j=0; j<18; j++) {
+      const t=(j+0.5)/18;
+      const envelope=Math.sin(Math.PI*t)**1.35;
+      const start=head-length*(j+1)/18;
+      const end=head-length*j/18;
+      stroke(ctx,points,start,end,18*envelope+2,color,0.22*envelope*fade*strength);
+      stroke(ctx,points,start,end,5*envelope+1,'#d5faff',0.62*envelope*fade*strength);
+      stroke(ctx,points,start,end,2.2,'#ffffff',0.24*envelope*fade*strength);
     }
-    const [x,y] = points[Math.min(n,Math.round(head))];
-    glow(x,y,27*strength,color,fade);
-    circle(x,y,5.1*strength,'#ffffff',fade);
-    for (let j=0; j<6; j++) {
-      const offset = Math.floor(head-6-j*7);
-      if (offset < 0 || offset>n) continue;
-      const p=points[offset], phase=j*2.39+cable.id+clock*4;
-      circle(p[0]+Math.cos(phase)*(5+j),p[1]+Math.sin(phase)*(6+j),
-        (2.1-j*0.2)*strength,'#f4ffff',fade*0.91);
+    const middle = Math.round(head-length*0.52);
+    if (middle>0 && middle<n) {
+      const [x,y]=points[middle];
+      glow(x,y,19,color,0.20*fade*strength);
     }
-    if (progress > 0.94) {
-      const arrival = Math.min(1,(progress-0.94)/0.28);
-      const [px,py] = points[n];
+  }
+
+  function ambient() {
+    // Separate decorative motion from energized routes. Stars and ocean glints
+    // move slowly, while the unused island bridges receive no moving energy.
+    for (const [x,y,offset,r] of ambientStars) {
+      const alpha=0.12+0.38*(0.5+0.5*Math.sin(clock*0.36+offset));
+      const xx=x+Math.sin(clock*0.19+offset)*2.5;
+      const yy=y+Math.cos(clock*0.15+offset)*2;
+      glow(xx,yy,3.4*r,'#92b6ff',alpha*0.40);
+      circle(xx,yy,r*0.60,'#e1f3ff',alpha);
+    }
+    for (let i=0;i<9;i++) {
+      const x=385+i*146+Math.sin(clock*0.21+i*1.7)*12;
+      const y=844+(i%3)*23+Math.cos(clock*0.25+i)*3;
+      ctx.globalAlpha=0.09+0.08*(0.5+0.5*Math.sin(clock*0.55+i));
+      ctx.fillStyle=i%2?'#c67cff':'#63ddff';
       ctx.beginPath();
-      ctx.ellipse(px,py,8+arrival*37,4+arrival*16,0,0,tau);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 3.5;
-      ctx.globalAlpha = 1-arrival;
-      ctx.stroke();
+      ctx.ellipse(x,y,15+i%3*7,0.95,0,0,tau);
+      ctx.fill();
+    }
+    for (const c of energized) {
+      for (const [x,y,r] of projectLights[c.id]||[]) {
+        const breathe=0.5+0.5*Math.sin(clock*0.48+c.id*1.4+x*0.03);
+        glow(x,y,r,c.color,0.025+0.10*breathe);
+      }
     }
   }
 
@@ -151,42 +188,56 @@ function mountEnergy({ canvas, projects, core, toggle }) {
     ctx.clearRect(0,0,width,height);
     ctx.drawImage(cache,0,0,width,height);
     ctx.globalCompositeOperation='lighter';
-    const breathe = paused ? 0 : Math.sin(clock*2.65);
+    const breathe = Math.sin(clock*0.44);
     for (const c of energized) {
       const emphasis = highlight===c.id;
-      if (emphasis) stroke(ctx,c.points,0,c.points.length,13,c.color,0.58);
-      if (paused) continue;
-      const phase=(clock*0.68+c.id/3)%1;
-      pulse(c,0.28+phase*0.95,emphasis?1.48:1);
-      if (clock-burst<1.1 && (!burstWorld || burstWorld===c.id)) {
-        pulse(c,0.26+(clock-burst)*1.05,1.58);
+      if (emphasis) stroke(ctx,c.points,0,c.points.length,11,c.color,0.32);
+      const strength=emphasis?1.15:0.9;
+      for (let band=0;band<2;band++) {
+        const phase=(clock/travelSeconds+c.id*0.19+band*0.5)%1;
+        pulse(c,0.05+phase*1.53,strength);
+      }
+      if (clock-burst<travelSeconds && (!burstWorld || burstWorld===c.id)) {
+        pulse(c,0.12+(clock-burst)/travelSeconds*1.42,1.02);
       }
     }
-    // A pair of moving highlights on the original elliptical reactor rim.
+    ambient();
+    // Smooth and very slow orbit on the reactor rim (about 34 seconds per turn).
     for (let i=0;i<2;i++) {
-      const angle = (paused ? 0.35 : clock*0.77) + Math.PI*i;
+      const angle = clock*0.185 + Math.PI*i;
       const color = i ? '#ff5ab9' : '#42eaff';
       ctx.beginPath();
-      ctx.ellipse(916,524,159,74,0,angle-0.74,angle);
-      ctx.lineWidth = 3;
+      ctx.ellipse(916,524,159,74,0,angle-0.62,angle);
+      ctx.lineWidth = 2.2;
       ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.7;
+      ctx.globalAlpha = 0.5;
       ctx.stroke();
-      glow(916+Math.cos(angle)*159,524+Math.sin(angle)*74,18+3*breathe,color,0.90);
+      glow(916+Math.cos(angle)*159,524+Math.sin(angle)*74,13+1.8*breathe,color,0.55);
     }
+    // Transparent center exposes the original painted emblem and reactor face.
+    ctx.save();
+    ctx.globalCompositeOperation='source-over';
+    ctx.globalAlpha=1;
+    ctx.beginPath();
+    ctx.ellipse(916,520,172,92,0,0,tau);
+    ctx.clip();
+    ctx.clearRect(0,0,width,height);
+    ctx.restore();
+    ctx.globalCompositeOperation='source-over';
   }
 
   function animate(now) {
     frame=0;
     if (last!==null) clock+=Math.min(0.08,(now-last)/1000);
     last=now;
-    paint();
+    if (now-lastPaint>=32) { paint(); lastPaint=now; }
     frame=requestAnimationFrame(animate);
   }
   function sync() {
     cancelAnimationFrame(frame);
     frame=0;
     last=null;
+    lastPaint=-Infinity;
     toggle.textContent=paused?'▶ Play motion':'Ⅱ Pause motion';
     toggle.setAttribute('aria-label',paused?'Play motion':'Pause motion');
     core.disabled=paused;
@@ -224,7 +275,6 @@ function mountEnergy({ canvas, projects, core, toggle }) {
     highlight(id) {
       if (highlight===id) return;
       highlight=id;
-      if (id) send(id);
       if (paused) paint();
     }
   };
