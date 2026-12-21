@@ -2,7 +2,7 @@
    To publish a reserved world, fill in its actual name, subtitle, description,
    technologies and liveUrl. Coordinates are percentages of the scene image. */
 window.SD8_CONFIG = {
-  githubUrl: 'https://github.com/learner091-newbie',
+  githubUrl: 'https://github.com/ShivamRai091',,
   worlds: [
     { id: 1, key: 'blood-donor-finder', theme: 'Medical technology', name: 'Blood Donor Finder', subtitle: 'Blood donation platform', description: 'A platform connecting blood donors with people in need.', technologies: ['PHP','PostgreSQL','HTML','CSS','Docker'], liveUrl: 'https://blood-donor-finder-fc4n.onrender.com/', x: 33, y: 35.3, color: 'gold' },
     { id: 2, key: 'smiley-samvad', theme: 'Artificial intelligence', name: 'Smiley Samvad 8.8 V2', subtitle: 'AI chatbot (Hindi + English)', description: 'A conversational AI chatbot designed for Hindi and English interaction.', technologies: ['Python','JavaScript','HTML','CSS'], liveUrl: 'https://smiley-samvad-h1jhbj.freebuff.site/', x: 55, y: 30.2, color: 'purple' },
