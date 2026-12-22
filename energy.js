@@ -1,7 +1,7 @@
 'use strict';
 
-// Paths follow the painted cables in the original 1672 × 941 artwork.
-// Each starts behind the center badge and ends at an island's docking point.
+// Paths follow the painted trunk and branches in the original 1672 × 941 artwork.
+// Each starts behind the center badge and ends at a branch's illustrated endpoint.
 function mountEnergy({ canvas, projects, core, toggle }) {
   const ctx = canvas.getContext('2d');
   if (!ctx || !projects.length) {
@@ -10,14 +10,14 @@ function mountEnergy({ canvas, projects, core, toggle }) {
     return;
   }
   const routes = {
-    1: [[910,510], [854,503,815,480,798,456], [765,395,700,444,649,355]],
-    2: [[915,510], [915,450,916,406,916,337]],
-    3: [[919,510], [972,500,1018,487,1041,456], [1089,390,1149,443,1194,355]],
-    4: [[919,512], [1004,527,1071,568,1155,505], [1219,471,1254,573,1360,527]],
-    5: [[919,513], [1008,520,1026,555,1074,590], [1112,623,1123,623,1184,624]],
-    6: [[916,515], [916,595,921,641,943,670], [955,684,961,695,947,705]],
-    7: [[913,516], [871,556,801,556,766,593], [729,641,694,622,659,622]],
-    8: [[913,512], [815,500,783,552,730,517], [655,465,620,562,538,521]]
+    1: [[898,656],[898,599,849,557,842,494],[838,448,882,393,871,350],[856,309,819,293,783,265],[724,221,627,234,568,229]],
+    2: [[898,656],[896,598,849,558,844,492],[835,442,797,409,747,396],[680,395,646,351,596,364],[550,371,520,373,488,372]],
+    3: [[898,656],[892,605,850,561,823,541],[776,490,720,514,677,520],[611,522,551,520,504,523]],
+    4: [[898,656],[859,620,813,635,775,633],[706,607,676,671,615,677],[564,682,520,669,489,670]],
+    5: [[898,656],[923,555,916,432,981,357],[1045,249,1109,237,1269,229]],
+    6: [[898,656],[922,572,909,460,992,426],[1100,406,1160,348,1310,370]],
+    7: [[898,656],[942,592,960,516,1055,510],[1115,506,1230,522,1321,522]],
+    8: [[898,656],[953,625,1003,619,1062,638],[1156,697,1240,670,1334,670]]
   };
   const palette = ['#40eeff','#ad72ff','#ff67ca','#41c5ff','#f983f9','#f882e8','#60e7ff','#a397ff'];
   const live = new Set(projects.map(w => w.id));
@@ -29,7 +29,7 @@ function mountEnergy({ canvas, projects, core, toggle }) {
   let lastPaint = -Infinity;
   // One visible journey takes roughly 6–9 seconds. Overlapping bands keep the
   // stream continuous, and the leading and trailing edges dissolve smoothly.
-  const travelSeconds = 16;
+  const travelSeconds = 24;
   const smooth = (a,b,t) => { const x=Math.max(0,Math.min(1,(t-a)/(b-a))); return x*x*(3-2*x); };
   const ambientStars = [
     [290,63,0.3,1.1],[362,78,2.3,1.7],[490,42,1.0,1.1],[571,92,3.1,1.2],
@@ -38,16 +38,7 @@ function mountEnergy({ canvas, projects, core, toggle }) {
     [227,324,4,1.1],[318,372,2,1.0],[687,520,1.6,0.9],[1465,768,3.1,1.4],
     [1098,840,3.2,0.9],[365,856,1.5,1.0],[436,822,3.3,1.0],[104,791,2.3,1.0]
   ];
-  const projectLights = {
-    1:[[488,222,13],[616,195,17],[542,276,8]],
-    2:[[915,165,19],[914,226,20],[812,231,11]],
-    3:[[1290,234,9],[1324,243,10],[1365,232,10]],
-    4:[[1485,428,22]],
-    5:[[1281,613,23]],
-    6:[[837,675,12],[980,721,12]],
-    7:[[605,589,23]],
-    8:[[417,428,22]]
-  };
+  const projectLights = {1:[[570,202,23]],2:[[485,321,21]],3:[[505,482,22]],4:[[489,623,20]],5:[[1270,194,20]],6:[[1313,321,20]],7:[[1320,480,20]],8:[[1335,617,20]]};
 
   // Sample by distance so the light travels smoothly around tight curves.
   function sample([start, ...segments]) {
@@ -109,33 +100,15 @@ function mountEnergy({ canvas, projects, core, toggle }) {
   }
   function drawBase() {
     backdrop.clearRect(0,0,width,height);
-    for (const {id, points, powered, color} of cables) {
-      const n = points.length;
-      if (!powered) {
-        // Quiet the pre-painted inactive bridges without touching the logo or platforms.
-        const visibleLength = {1:182, 2:98, 3:192, 4:264, 5:124, 6:88, 7:119, 8:211}[id];
-        const cut = Math.max(0, n-visibleLength);
-        const shade = backdrop.createLinearGradient(...points[cut],...points[n-1]);
-        shade.addColorStop(0,'#070b2b00');
-        shade.addColorStop(0.12,'#070b2b');
-        shade.addColorStop(0.88,'#070b2b');
-        shade.addColorStop(1,'#070b2b00');
-        for (const size of [55,44,36,26,16]) {
-          stroke(backdrop,points,cut,n,size,shade,0.25);
-        }
-      } else {
-        stroke(backdrop,points,0,n,21,'#071449',0.46);
-        stroke(backdrop,points,0,n,9,color,0.62);
-        stroke(backdrop,points,0,n,2.2,'#dcffff',0.92);
-      }
-    }
+    // The artwork already contains the luminous tree. Only live branches
+    // receive additional moving illumination, leaving the other five still.
   }
 
   function pulse(cable, progress, strength) {
     const {points,color} = cable;
     const n = points.length-1;
     const head = progress*n;
-    const length = Math.min(164, n*0.60);
+    const length = Math.min(190, n*0.60);
     const fade = smooth(0.12,0.42,progress)*(1-smooth(0.95,1.53,progress));
     if (fade <= 0.001) return;
     // A floating ribbon of light, without a bright point racing along the cable.
@@ -145,7 +118,7 @@ function mountEnergy({ canvas, projects, core, toggle }) {
       const start=head-length*(j+1)/18;
       const end=head-length*j/18;
       stroke(ctx,points,start,end,18*envelope+2,color,0.22*envelope*fade*strength);
-      stroke(ctx,points,start,end,5*envelope+1,'#d5faff',0.62*envelope*fade*strength);
+      stroke(ctx,points,start,end,5*envelope+1,'#d5faff',0.46*envelope*fade*strength);
       stroke(ctx,points,start,end,2.2,'#ffffff',0.24*envelope*fade*strength);
     }
     const middle = Math.round(head-length*0.52);
@@ -207,19 +180,19 @@ function mountEnergy({ canvas, projects, core, toggle }) {
       const angle = clock*0.185 + Math.PI*i;
       const color = i ? '#ff5ab9' : '#42eaff';
       ctx.beginPath();
-      ctx.ellipse(916,524,159,74,0,angle-0.62,angle);
+      ctx.ellipse(899,724,96,69,0,angle-0.62,angle);
       ctx.lineWidth = 2.2;
       ctx.strokeStyle = color;
       ctx.globalAlpha = 0.5;
       ctx.stroke();
-      glow(916+Math.cos(angle)*159,524+Math.sin(angle)*74,13+1.8*breathe,color,0.55);
+      glow(899+Math.cos(angle)*96,724+Math.sin(angle)*69,13+1.8*breathe,color,0.55);
     }
     // Transparent center exposes the original painted emblem and reactor face.
     ctx.save();
     ctx.globalCompositeOperation='source-over';
     ctx.globalAlpha=1;
     ctx.beginPath();
-    ctx.ellipse(916,520,172,92,0,0,tau);
+    ctx.ellipse(899,724,74,56,0,0,tau);
     ctx.clip();
     ctx.clearRect(0,0,width,height);
     ctx.restore();

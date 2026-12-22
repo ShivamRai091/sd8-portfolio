@@ -9,9 +9,9 @@ function isLive(world) {
 }
 const active = worlds.filter(isLive);
 const reserved = worlds.filter(w => !isLive(w));
-const energy = window.mountEnergy?.({
+const energy = $('#flow') ? window.mountEnergy?.({
   canvas: $('#flow'), core: $('#core'), toggle: $('#motion-toggle'), projects: active
-});
+}) : null;
 const count = n => String(n).padStart(2,'0');
 const abbreviations = { 'Python':'Py','PHP':'PHP','JavaScript':'JS','HTML':'5','CSS':'3','PostgreSQL':'PG','Docker':'▦','Cloudflare Workers':'CF','D1':'D1' };
 const cssClasses = { 'Python':'python','PHP':'php','JavaScript':'javascript','HTML':'html','CSS':'css','PostgreSQL':'postgres','Docker':'docker','Cloudflare Workers':'cloudflare','D1':'d1' };
@@ -24,21 +24,21 @@ function techBadge(tech, compact=false) {
   return tag;
 }
 $('#github-link').href=githubUrl;
-$('#live-count').textContent=count(active.length);
-$('#reserved-count').textContent=count(reserved.length);
-$('#total-count').textContent=count(worlds.length);
+if ($('#live-count')) $('#live-count').textContent=count(active.length);
+if ($('#reserved-count')) $('#reserved-count').textContent=count(reserved.length);
+if ($('#total-count')) $('#total-count').textContent=count(worlds.length);
 const projectCount = active.length + (active.length===1 ? ' live project' : ' live projects');
-$('#totals').textContent=projectCount+' · '+worlds.length+' worlds';
-$('#about-copy').textContent='This portfolio brings together my web applications and conversational AI work. Explore '+projectCount+' across '+worlds.length+' illustrated worlds.';
+
+if ($('#about-copy')) $('#about-copy').textContent='This portfolio brings together my web applications and conversational AI work. Explore '+projectCount+' across '+worlds.length+' illustrated branches.';
 const dialog=$('#project-dialog');
 let lastFocus;
 function showWorld(w, control) {
   const live=isLive(w);
   lastFocus=control;
-  $('#dialog-status').textContent=live?'LIVE PROJECT':'RESERVED WORLD';
+  $('#dialog-status').textContent=live?'LIVE PROJECT':'UPCOMING BRANCH';
   $('#dialog-status').classList.toggle('reserved',!live);
   $('#dialog-title').textContent=live?w.name:w.theme;
-  $('#dialog-description').textContent=live?w.description:'This illustrated world is reserved for a future project. No project has been published here yet.';
+  $('#dialog-description').textContent=live?w.description:'This illustrated branch is reserved for a future project. No project has been published here yet.';
   $('#dialog-tags').replaceChildren(...(live ? w.technologies : []).map(t=>techBadge(t)));
   const link=$('#dialog-live');
   link.hidden=!live;
@@ -54,7 +54,7 @@ function bindIsland(button, w) {
   button.style.setProperty('--x',w.x+'%');
   button.style.setProperty('--y',w.y+'%');
   button.setAttribute('aria-haspopup','dialog');
-  button.setAttribute('aria-label',count(w.id)+' '+(isLive(w) ? w.name : w.theme+' (reserved world)')+', show details');
+  button.setAttribute('aria-label',count(w.id)+' '+(isLive(w) ? w.name : w.theme+' (upcoming branch)')+', show details');
   button.addEventListener('click',()=>showWorld(w,button));
   if (!isLive(w)) return;
   const update = () => energy?.highlight(button.matches(':hover, :focus-visible') ? w.id : 0);
@@ -62,26 +62,26 @@ function bindIsland(button, w) {
     button.addEventListener(event,update);
   }
 }
-worlds.forEach(w=>{
+if ($('#worlds')) worlds.forEach(w=>{
   const live=isLive(w);
   const button=node('button','world-marker '+w.color+(live?' live-world':' reserved-world'));
   bindIsland(button,w);
-  if (live) {
-    const pin = node('button','map-pin '+w.color,count(w.id));
-    bindIsland(pin,w);
-    $('#map-pins').append(pin);
-  }
+  const pin = node('button','map-pin '+w.color+(live?'':' upcoming-pin'),count(w.id));
+  bindIsland(pin,w);
+  $('#map-pins').append(pin);
   const main=node('span','world-label');
   main.append(node('span','world-number',count(w.id)));
   const text=node('span','world-text');
-  text.append(node('strong','world-name',live?w.name:w.theme),node('small','world-subtitle',live?w.subtitle:'Reserved'));
+  text.append(node('strong','world-name',live?w.name:w.theme),node('small','world-subtitle',live?w.subtitle:'Upcoming'));
   main.append(text); button.append(main);
   if(live){ const tags=node('span','marker-tech');tags.append(...w.technologies.map(t=>techBadge(t,true)));button.append(tags); }
   $('#worlds').append(button);
 });
-const unique=[...new Set(active.flatMap(w=>w.technologies))];
-$('#tech-list').append(...unique.map(t=>techBadge(t)));
+const unique=['Python','JavaScript','HTML','CSS','PHP','PostgreSQL','Docker','Cloudflare Workers','D1'].filter(t=>active.some(w=>w.technologies.includes(t)));
+for(const t of new Set(active.flatMap(w=>w.technologies))) if(!unique.includes(t)) unique.push(t);
+$('#tech-list')?.append(...unique.map(t=>techBadge(t)));
 const projectCards=[];
+const experienceCards=[];
 active.forEach(w=>{
   const card=node('article','project-card');
   card.append(node('span','status','LIVE PROJECT'),node('h3','',w.name),node('p','',w.description));
@@ -89,84 +89,66 @@ active.forEach(w=>{
   const actions=node('div','card-actions');
   const details=node('button','outline-link','Details');details.type='button';details.addEventListener('click',()=>showWorld(w,details));
   const link=node('a','primary-link','Visit website ↗');link.href=w.liveUrl;link.target='_blank';link.rel='noopener noreferrer';
-  actions.append(details,link);card.append(actions);$('#project-grid').append(card);
+  actions.append(details,link);card.append(actions);$('#project-grid')?.append(card);
   projectCards.push({world:w,card});
   const exp=node('article','experience-card');
   const expDetails=node('button','outline-link','Project details');
   expDetails.type='button';expDetails.addEventListener('click',()=>showWorld(w,expDetails));
   exp.append(node('h3','',w.name),node('p','',w.description),node('p','tech-summary',w.technologies.join(' · ')),expDetails);
-  $('#experience-grid').append(exp);
+  $('#experience-grid')?.append(exp);
+  experienceCards.push(exp);
 });
 const search=$('#project-search');
 const clear=$('#clear-filter');
-const skillCards=[];
 let technology='';
-function updateFilter() {
-  const query=(search.value||'').trim().toLowerCase();
-  let shown=0;
-  for (const {world,card} of projectCards) {
-    const haystack=[world.name,world.subtitle,world.description,...world.technologies].join(' ').toLowerCase();
-    const matches=(!technology||world.technologies.includes(technology))&&haystack.includes(query);
-    card.hidden=!matches;
-    if(matches) shown++;
-  }
-  clear.hidden=!technology&&!query;
-  $('#filter-result').textContent=(technology?technology+' · ':'')+shown+' of '+active.length+' projects';
-  $('#empty-projects').hidden=shown!==0;
-  skillCards.forEach(({skill,card})=>card.setAttribute('aria-pressed',String(skill===technology)));
+try {
+ const requested = new URLSearchParams(location.search).get('technology');
+ if (unique.includes(requested)) technology=requested;
+} catch {}
+let current=0;
+const compact=window.matchMedia('(max-width: 860px), (max-height: 650px)');
+const pager=$('#page-switcher');
+const previous=$('#prev-card');
+const next=$('#next-card');
+let matched=[];
+function renderCards(){
+ if (!pager) return;
+ const list=search ? projectCards.map(x=>x.card) : experienceCards;
+ current=Math.min(Math.max(current,0), Math.max(0,matched.length-1));
+ for(const card of list) card.hidden=!matched.includes(card)||(compact.matches&&matched[current]!==card);
+ pager.hidden=!compact.matches||matched.length<2;
+ $('#page-position').textContent=matched.length ? (current+1)+' / '+matched.length : '';
+ previous.disabled=current===0;
+ next.disabled=current>=matched.length-1;
 }
-search.addEventListener('input',updateFilter);
-clear.addEventListener('click',()=>{search.value='';technology='';updateFilter();search.focus();});
-unique.forEach(t=>{
-  const card=node('button','skill-card');
-  card.type='button';
-  const uses=active.filter(w=>w.technologies.includes(t)).length;
-  card.append(techBadge(t),node('small','',uses+(uses===1?' project':' projects')));
-  card.setAttribute('aria-label','Filter projects using '+t);
-  card.setAttribute('aria-pressed','false');
-  card.addEventListener('click',()=>{
-    technology=technology===t?'':t;
-    search.value='';
-    updateFilter();
-    if (typeof $('#projects').scrollIntoView==='function') {
-      $('#projects').scrollIntoView({block:'start'});
-    }
-  });
-  skillCards.push({skill:t,card});
-  $('#skills-grid').append(card);
+function updateFilter(){
+ const query=(search?.value||'').trim().toLowerCase();
+ matched=search ? projectCards.filter(({world})=>{
+  const haystack=[world.name,world.subtitle,world.description,...world.technologies].join(' ').toLowerCase();
+  return (!technology||world.technologies.includes(technology))&&haystack.includes(query);
+ }).map(x=>x.card) : experienceCards;
+ if(search){
+  clear.hidden=!technology&&!query;
+  $('#filter-result').textContent=(technology?technology+' · ':'')+matched.length+' of '+active.length+' projects';
+  $('#empty-projects').hidden=matched.length!==0;
+ }
+ current=0;renderCards();
+}
+search?.addEventListener('input',updateFilter);
+clear?.addEventListener('click',()=>{search.value='';technology='';updateFilter();search.focus();});
+previous?.addEventListener('click',()=>{current--;renderCards();});
+next?.addEventListener('click',()=>{current++;renderCards();});
+compact.addEventListener('change',renderCards);
+if($('#skills-grid')) unique.forEach(t=>{
+ const card=node('a','skill-card');
+ card.href='projects.html?technology='+encodeURIComponent(t);
+ const uses=active.filter(w=>w.technologies.includes(t)).length;
+ card.append(techBadge(t),node('small','',uses+(uses===1?' project':' projects')));
+ card.setAttribute('aria-label','Show projects using '+t);
+ $('#skills-grid').append(card);
 });
 updateFilter();
 
-// Track visible sections as the visitor scrolls, including a direct anchor visit.
-const navLinks=[...document.querySelectorAll('.nav-link')];
-function highlightNav(hash){
-  const selected=hash||location.hash||'#home';
-  navLinks.forEach(a=>{
-    const chosen=a.hash===selected;
-    a.classList.toggle('active',chosen);
-    if(chosen)a.setAttribute('aria-current','location');
-    else a.removeAttribute('aria-current');
-  });
-}
-let scrollQueued=false;
-function syncScroll(){
-  scrollQueued=false;
-  let selected='#home';
-  const threshold=Math.max(120,(window.innerHeight||700)*0.25);
-  for(const id of ['projects','skills','experience','about']){
-    const section=$('#'+id);
-    if(section.getBoundingClientRect().top<=threshold) selected='#'+id;
-  }
-  // The last section may be shorter than the viewport.
-  if(window.scrollY>0 && window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-4) selected='#about';
-  highlightNav(selected);
-}
-function onScroll(){
-  if(!scrollQueued){scrollQueued=true;requestAnimationFrame(syncScroll);}
-}
-window.addEventListener('hashchange',()=>highlightNav(location.hash));
-if(typeof $('#projects').getBoundingClientRect==='function'){
-  window.addEventListener('scroll',onScroll,{passive:true});
-  window.addEventListener('resize',onScroll,{passive:true});
-}
-highlightNav();
+// Old portfolio links using #projects etc still open their new individual pages.
+const alias={'#projects':'projects.html','#skills':'skills.html','#experience':'experience.html','#about':'about.html'};
+if ($('#flow') && alias[location.hash]) location.replace(alias[location.hash]);

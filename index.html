@@ -4,51 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05091c">
-  <meta name="description" content="Explore SD8’s web applications and conversational AI projects in an interactive floating universe.">
-  <title>SD8 Portfolio | Floating Digital Worlds</title>
+  <meta name="description" content="Explore SD8’s web applications and conversational AI projects in an interactive cyber energy tree.">
+  <title>SD8 Portfolio | Cyber Energy Tree</title>
   <link rel="icon" type="image/webp" href="assets/sd8-logo.webp">
-  <link rel="stylesheet" href="style.css?v=slow3">
+  <link rel="stylesheet" href="style.css?v=pages2">
 </head>
-<body>
-  <a class="skip" href="#projects">Skip to projects</a>
+<body data-page="home">
+  <a class="skip" href="#main-content">Skip to main content</a>
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="SD8 portfolio home">
+    <a class="brand" href="index.html" aria-label="SD8 portfolio home">
       <img class="brand-symbol" src="assets/sd8-logo.webp" width="72" height="72" alt="">
-      <span class="brand-copy"><strong>SD8 PORTFOLIO</strong><small>THE FLOATING DIGITAL WORLDS</small></span>
+      <span class="brand-copy"><strong>SD8 PORTFOLIO</strong><small>THE CYBER ENERGY TREE</small></span>
     </a>
     <nav aria-label="Main navigation">
-      <a class="nav-link active" href="#home">Home</a>
-      <a class="nav-link" href="#projects">Projects</a>
-      <a class="nav-link" href="#skills">Skills</a>
-      <a class="nav-link" href="#experience">Experience</a>
-      <a class="nav-link" href="#about">About</a>
+      <a class="nav-link active" aria-current="page" href="index.html">Home</a>
+      <a class="nav-link" href="projects.html">Projects</a>
+      <a class="nav-link" href="skills.html">Skills</a>
+      <a class="nav-link" href="experience.html">Experience</a>
+      <a class="nav-link" href="about.html">About</a>
     </nav>
     <a class="github-link" id="github-link" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </header>
-  <main id="home">
-    <section class="universe" aria-label="Interactive illustrated project universe">
+  <main id="main-content" class="home-main">
+    <section class="universe" aria-label="Interactive illustrated cyber energy tree">
       <div class="scene" id="scene">
         <aside class="intro">
-          <h1>MY <br>PROJECT <br><em>UNIVERSE</em></h1>
+          <p class="system-online"><span></span> PORTFOLIO ONLINE</p><h1>MY <br>PROJECT <br><em>UNIVERSE</em></h1>
           <div class="accent-line"></div>
-          <p>Follow the light from the core to a live project. Select an island to explore it.</p>
+          <p>Explore three published projects and five branches reserved for future development.</p>
           <div class="stats">
             <div><strong id="live-count"></strong><span>Live projects</span></div>
-            <div><strong id="reserved-count"></strong><span>Reserved worlds</span></div>
-            <div><strong id="total-count"></strong><span>Total worlds</span></div>
+            <div><strong id="reserved-count"></strong><span>Upcoming branches</span></div>
+            <div><strong id="total-count"></strong><span>Project branches</span></div>
           </div>
-          <a class="explore" href="#projects">Explore projects <span aria-hidden="true">→</span></a>
+          <a class="explore" href="projects.html">Explore projects <span aria-hidden="true">→</span></a>
         </aside>
         <div class="artboard">
           <div class="map">
-            <img class="world-art" src="assets/worlds.png" width="1672" height="941" fetchpriority="high" alt="Eight floating islands surround the SD8 core. Light flows to the live projects.">
+            <img class="world-art" src="assets/cyber-tree.png" width="1672" height="941" fetchpriority="high" alt="An illuminated cyber tree with eight branches, rooted in the SD8 core.">
             <canvas class="flow" id="flow" width="1672" height="941" aria-hidden="true"></canvas>
-            <img class="reactor-emblem" src="assets/reactor-logo.png" width="1717" height="916" alt="" aria-hidden="true">
             <button class="core" id="core" type="button" disabled aria-label="Send a pulse to all live projects" title="Send a pulse to all live projects">
             </button>
             <div class="map-pins" id="map-pins"></div>
           </div>
-          <div id="worlds" class="worlds" aria-label="Project worlds"></div>
+          <div id="worlds" class="worlds" aria-label="Project branches"></div>
         </div>
         <button id="motion-toggle" class="motion-toggle" type="button" hidden>Ⅱ Pause motion</button>
       </div>
@@ -57,31 +56,7 @@
         <div id="tech-list" class="tech-list"></div>
       </section>
     </section>
-    <section id="projects" class="content-section">
-      <div class="section-heading"><h2>Explore my projects</h2></div>
-      <div class="project-tools">
-        <label class="search-field"><span>Find a project</span><input id="project-search" type="search" placeholder="Search name or technology" autocomplete="off"></label>
-        <button id="clear-filter" class="outline-link" type="button" hidden>Clear filter ×</button>
-        <p id="filter-result" aria-live="polite"></p>
-      </div>
-      <div class="project-grid" id="project-grid"></div>
-      <p id="empty-projects" class="empty-projects" hidden>No matching projects. Try another name or technology.</p>
-    </section>
-    <section id="skills" class="content-section">
-      <div class="section-heading"><h2>Skills used in my projects</h2><p class="section-hint">Select a technology to see the projects that use it.</p></div>
-      <div id="skills-grid" class="skills-grid"></div>
-    </section>
-    <section id="experience" class="content-section">
-      <div class="section-heading"><h2>What I've built</h2></div>
-      <div id="experience-grid" class="experience-grid"></div>
-    </section>
-    <section id="about" class="content-section about">
-      <div class="section-heading"><h2>About this portfolio</h2></div>
-      <p id="about-copy"></p>
-      <a href="#home" class="outline-link">Back to the universe ↑</a>
-    </section>
   </main>
-  <footer><span>SD8 Portfolio</span><span id="totals"></span></footer>
   <dialog id="project-dialog" aria-labelledby="dialog-title">
     <div class="dialog-top"><span id="dialog-status" class="status"></span><button class="close-dialog" type="button" aria-label="Close project details">×</button></div>
     <h2 id="dialog-title"></h2>
@@ -90,7 +65,7 @@
     <a id="dialog-live" class="primary-link" target="_blank" rel="noopener noreferrer">Open live website ↗</a>
   </dialog>
   <script src="projects.js"></script>
-  <script src="energy.js?v=slow3"></script>
-  <script src="app.js?v=slow3"></script>
+  <script src="energy.js?v=pages2"></script>
+  <script src="app.js?v=pages2"></script>
 </body>
 </html>

@@ -219,3 +219,154 @@ dialog .primary-link{width:100%}
 .experience-card .outline-link{margin-top:14px}
 @media(max-width:520px){#filter-result{margin:0;flex-basis:100%}.search-field{max-width:none}}
 @media(prefers-reduced-motion:reduce){.project-card:hover,.experience-card:hover,.skill-card:hover{transform:none}}
+
+/* Cyber Energy Tree layout — artwork and overlays share the original scene coordinates. */
+.scene{aspect-ratio:1672/778}
+.map::after{background:linear-gradient(90deg,#03082035,transparent 19%)}
+.core{left:53.77%;top:76.9%;width:11.5%;height:16%}
+.intro{top:49.8%;width:15.8%;padding:clamp(12px,1.5vw,24px)}
+.system-online{font-size:clamp(10px,.94vw,16px)!important;font-weight:700;white-space:nowrap;color:#44ff8a!important;display:flex;align-items:center;gap:8px;margin:0 0 15px!important}
+.system-online span{width:10px;height:10px;border-radius:50%;background:#19ff59;box-shadow:0 0 12px #19ff59}
+.stats>div:first-child strong,.stats>div:nth-child(2) strong{color:#cbf7ff}
+.world-marker{width:19%}
+.world-marker.blue{--glow:#28edff}
+.world-label{border-radius:22px 12px 22px 12px;min-height:clamp(40px,3.4vw,58px);box-shadow:0 0 12px var(--glow),inset 0 0 14px #25d8ff2b}
+.world-number{border-radius:13px 6px 13px 6px}
+.world-name{font-size:clamp(13px,1.18vw,22px)}
+.world-marker.reserved-world{width:18.5%}
+.reserved-world .world-label{background:#080b23f4;border-color:var(--glow);box-shadow:0 0 12px var(--glow)}
+.reserved-world .world-number{border-color:var(--glow);color:#fff}
+.world-marker::before{height:4.1vw;bottom:68%}
+.live-world .world-label{animation-duration:15s}
+.motion-toggle{bottom:1%;right:2%;font-size:12px;padding:6px 11px}
+.tech-strip{margin:-.5% 1.5% 0;border-radius:34px}
+@media(min-width:861px){.intro{max-height:96%;}.world-marker.reserved-world{width:18.5%;}.world-marker:hover,.world-marker:focus-visible{transform:translate(-50%,-50%) scale(1.025)}}
+@media(max-width:1100px) and (min-width:861px){.intro p{font-size:12px}.intro{padding:10px}.intro h1{font-size:22px}.system-online{margin-bottom:8px!important}.stats strong{font-size:20px}.stats>div{padding:5px 0}}
+@media(max-width:860px){.scene{aspect-ratio:auto}.intro{width:100%;padding:10px 0 0}.system-online{display:none!important}.world-marker,.world-marker.reserved-world{width:100%}.world-marker::before{display:none}.world-label{border-radius:15px}.motion-toggle{top:9px;bottom:auto}.world-name{font-size:14px}}
+/* Fit the complete artwork to the available viewport on PC, with no horizontal scrolling. */
+@media(min-width:1101px) and (min-height:600px){
+ .universe{width:min(100%,1920px,calc((100svh - 145px)*2.149));container-type:inline-size}
+ .tech-strip{gap:12px;padding:10px 12px;flex-wrap:nowrap}
+ .tech-strip>strong{font-size:clamp(11px,1.1cqw,18px)}
+ .tech-list{gap:clamp(5px,.8cqw,13px);flex-wrap:nowrap}
+ .tech-list .tech-badge{font-size:clamp(9px,.83cqw,14px)}
+ .tech-list .tech-icon{min-width:clamp(17px,1.8cqw,29px);height:clamp(17px,1.8cqw,29px);font-size:clamp(10px,1cqw,15px);padding:2px 4px}
+ .world-name{font-size:clamp(11px,1.19cqw,22px)}
+ .world-subtitle{font-size:clamp(9px,.9cqw,16px)}
+ .world-label{min-height:clamp(35px,3.4cqw,58px)}
+ .world-number{width:clamp(24px,3cqw,50px);height:clamp(24px,3cqw,50px);font-size:clamp(14px,1.8cqw,28px)}
+ .marker-tech{gap:clamp(3px,.5cqw,9px);padding:3px 8px}
+ .marker-tech .tech-icon{min-width:clamp(15px,1.65cqw,28px);height:clamp(15px,1.65cqw,28px);font-size:clamp(9px,.9cqw,14px)}
+ .intro{padding:1.4cqw}
+ .intro h1{font-size:clamp(17px,2.45cqw,42px)}
+ .intro p{font-size:clamp(10px,1.15cqw,20px);margin-bottom:1cqw}
+ .system-online{font-size:clamp(9px,.94cqw,16px)!important;margin-bottom:1cqw!important}
+ .accent-line{margin:1cqw 0}
+ .stats>div{padding:.8cqw 0}
+ .stats strong{font-size:clamp(18px,2cqw,34px)}
+ .stats>div>span:last-child{font-size:clamp(9px,.9cqw,16px)}
+ .explore{padding:.75cqw;font-size:clamp(10px,1.1cqw,18px);margin-top:.8cqw}
+}
+@media(max-width:860px){
+ .map{width:100%;aspect-ratio:1672/941;max-height:none}
+ .map-pin.blue{--glow:#28edff}
+ .upcoming-pin{opacity:.88}
+ .artboard{width:100%}
+ .scene{padding-left:10px;padding-right:10px}
+}
+@media(max-width:520px){
+ .map-pin{width:clamp(21px,5.8vw,30px);height:clamp(21px,5.8vw,30px);font-size:clamp(10px,2.8vw,13px)}
+ .map-pin::before{inset:-4px}
+}
+
+/* Each navigation item is a genuine standalone page. Keep the viewport fixed;
+   only a panel can scroll if its content exceeds a very small or zoomed display. */
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0}
+.topbar{width:100%;min-width:0}
+.home-main{min-height:0;min-width:0;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
+.home-main .universe{margin:0 auto;max-height:100%;min-height:0}
+.inner-main{overflow-y:auto;overscroll-behavior:contain;min-height:0;background:radial-gradient(ellipse at 70% 0%,#13244b88,transparent 65%),#040817}
+.inner-main .content-section{padding:clamp(20px,4vw,65px) clamp(16px,4vw,60px);width:100%;margin:auto}
+.section-heading h1{font-size:clamp(24px,3vw,38px);margin:7px 0}
+.page-switcher{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px;font-size:14px}
+.page-switcher button:disabled{opacity:.35;cursor:default}
+#page-position{min-width:38px;text-align:center;color:var(--muted)}
+@media(min-width:861px){
+ .home-main .universe{width:min(100%,1920px,calc((100dvh - 150px)*2.149))}
+}
+@media (max-width:860px),(max-height:650px){
+ .inner-main .project-grid,.inner-main .experience-grid{display:grid;grid-template-columns:minmax(0,1fr);max-width:680px;margin:auto}
+ .inner-main .project-card,.inner-main .experience-card{padding:16px;gap:10px}
+ .inner-main .section-heading{margin-bottom:14px}
+ .inner-main .project-tools{margin-bottom:14px}
+}
+@media(max-width:860px){
+ .home-main .universe{width:100%;height:100%;display:flex;flex-direction:column}
+ .scene{flex:1;min-height:0;padding:0 10px 5px;gap:4px;overflow:hidden;display:flex}
+ .artboard{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;justify-content:space-evenly}
+ .map{flex:none;width:min(100%,calc((100dvh - 343px)*1.777));max-width:100%;min-width:0;aspect-ratio:1672/941;margin:0 auto}
+ .worlds{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .world-marker,.world-marker.reserved-world{width:100%}
+ .world-marker .world-label,.reserved-world .world-label{min-height:34px;padding:3px 5px;border-radius:9px;gap:5px}
+ .world-marker .world-number{width:24px;height:24px;font-size:12px}
+ .world-marker .world-text,.reserved-world .world-text{display:block;text-align:left;padding:0;min-width:0}
+ .world-marker .world-name,.reserved-world .world-name{font-size:clamp(10px,3vw,14px);line-height:1.05}
+ .world-marker .world-subtitle{display:none}
+ .intro h1{font-size:clamp(15px,4vw,21px);margin:2px 94px 8px 0}
+ .intro{padding:3px 0 0}
+ .stats{padding:4px 0}
+ .stats strong{font-size:18px}
+ .stats>div>span:last-child{font-size:10px}
+ .motion-toggle{top:4px;padding:6px 8px}
+ .tech-strip{padding:6px 8px;margin:3px 10px 8px;gap:5px;border-radius:12px;flex:none;flex-wrap:nowrap;justify-content:center}
+ .tech-strip>strong{font-size:9px;white-space:normal;max-width:75px}
+ .tech-list{gap:4px;flex-wrap:wrap;justify-content:center}
+ .tech-list .tech-name{display:none}
+ .tech-list .tech-icon{min-width:19px;height:19px;font-size:9px;padding:1px 3px}
+ .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .skill-card{min-height:55px;padding:9px;gap:5px}
+ .skill-card .tech-badge{white-space:normal}
+ .inner-main .content-section{padding-top:20px}
+}
+@media (max-width:860px) and (max-height:590px){
+ .home-main .tech-strip{display:none}
+ .map{width:min(100%,calc((100dvh - 295px)*1.777))}
+ .intro h1{margin-bottom:4px}
+ .world-marker .world-label,.reserved-world .world-label{min-height:30px}
+ .worlds{gap:3px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ .home-main .universe{width:100%;height:100%}
+ .home-main .tech-strip,.home-main .intro,.home-main .worlds{display:none}
+ .home-main .scene{height:100%;width:100%;aspect-ratio:auto;padding:0;display:flex;justify-content:center;align-items:center}
+ .home-main .artboard{position:relative;top:auto;transform:none;width:auto;height:100%;aspect-ratio:1672/941;max-width:100%;display:block}
+ .home-main .map{height:100%;width:100%;aspect-ratio:1672/941}
+ .home-main .map-pins{display:block}
+ .home-main .map-pin{position:absolute;z-index:3;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:50%;width:24px;height:24px;color:#fff;background:#071027;border:1px solid #24eeff;font-size:11px;cursor:pointer}
+ .home-main .motion-toggle{top:4px;right:8px;bottom:auto}
+ .topbar{padding:4px 10px}
+ .brand-symbol{width:38px}
+ .brand-copy strong{font-size:15px}
+ .brand-copy small{font-size:9px}
+ .topbar nav{order:0;width:auto;flex:1;justify-content:center}
+ .nav-link{padding:5px;font-size:12px}
+}
+
+/* Slow live ambience on every page; the home energy canvas continues to travel
+   from the SD8 core to the three published branches. */
+.home-main .map::after{background:
+ radial-gradient(ellipse at 52% 24%,#00edff19,transparent 34%),
+ radial-gradient(ellipse at 86% 38%,#bd42ff14,transparent 28%),
+ linear-gradient(90deg,#03082035,transparent 19%);
+ animation:tree-atmosphere 22s ease-in-out infinite alternate}
+@keyframes tree-atmosphere{0%{opacity:.3}100%{opacity:.95}}
+.motion-off .home-main .map::after{animation:none}
+.inner-main{position:relative;isolation:isolate;background:#040817}
+.inner-main::before,.inner-main::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+.inner-main::before{background:linear-gradient(#030818cf,#030817ed),url("assets/cyber-tree.png") center/cover no-repeat;animation:cosmic-scene 32s ease-in-out infinite alternate}
+.inner-main::after{background:radial-gradient(ellipse at 18% 35%,#1edfff21,transparent 38%),radial-gradient(ellipse at 82% 70%,#b935ff22,transparent 45%);animation:cosmic-glow 24s ease-in-out infinite alternate}
+@keyframes cosmic-scene{0%{transform:scale(1)}100%{transform:scale(1.045)}}
+@keyframes cosmic-glow{0%{opacity:.35;transform:translate(-2%,1%)}100%{opacity:1;transform:translate(2%,-1%)}}
+.inner-main .content-section{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.home-main .map::after,.inner-main::before,.inner-main::after{animation:none!important}}
